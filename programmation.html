@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programmation - Bouton d'Urgence Disco</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Righteous&family=Roboto:wght@300;400;700&family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #000 url('disco-ball.png') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 10;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* NAV */
+        .nav {
+            text-align: center;
+            margin-bottom: 3rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            display: inline-block;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.6rem;
+            color: #00FFFF;
+            text-decoration: none;
+            padding: 0.75rem 1.3rem;
+            background: rgba(0, 255, 255, 0.08);
+            border: 2px solid #00FFFF;
+            border-radius: 10px;
+            transition: all 0.3s;
+            text-shadow: 0 0 10px #00FFFF;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: #00FFFF;
+            color: #000;
+            text-shadow: none;
+        }
+
+        /* TITLES */
+        .page-title {
+            font-family: 'Righteous', sans-serif;
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: #FF00FF;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            text-shadow: 3px 3px 0 #00FFFF, 6px 6px 0 #000;
+        }
+
+        .page-subtitle {
+            font-family: 'Press Start 2P', cursive;
+            font-size: clamp(0.4rem, 1.1vw, 0.75rem);
+            color: #FFD700;
+            text-align: center;
+            margin-bottom: 3rem;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .section-title {
+            font-family: 'Righteous', sans-serif;
+            font-size: 2rem;
+            color: #00FFFF;
+            margin: 3.5rem 0 1.5rem;
+            text-align: center;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, #FF00FF, #00FFFF);
+            margin: 0.5rem auto 0;
+            border-radius: 2px;
+        }
+
+        .subsection-title {
+            font-family: 'Righteous', sans-serif;
+            font-size: 1.3rem;
+            color: #FF00FF;
+            margin: 1.8rem 0 0.8rem;
+            text-shadow: 1px 1px 0 #000;
+            padding-left: 1rem;
+            border-left: 4px solid #FF00FF;
+        }
+
+        /* ARCHITECTURE */
+        .architecture-box {
+            background: rgba(0, 0, 0, 0.85);
+            border: 2px solid #FF00FF;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .arch-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 2;
+        }
+
+        .arch-node {
+            background: rgba(255, 0, 255, 0.15);
+            border: 2px solid #FF00FF;
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            text-align: center;
+            min-width: 120px;
+            transition: all 0.3s;
+        }
+
+        .arch-node:hover {
+            border-color: #00FFFF;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .arch-node-icon { font-size: 2rem; margin-bottom: 0.3rem; }
+        .arch-node-label { font-family: 'Righteous', sans-serif; font-size: 0.85rem; color: #00FFFF; }
+        .arch-node-sub { font-size: 0.7rem; color: #888; margin-top: 0.2rem; }
+
+        .arch-arrow {
+            font-size: 1.5rem;
+            color: #FFD700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            flex-shrink: 0;
+        }
+
+        /* STEP CARDS */
+        .step-card {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(255, 0, 255, 0.3);
+            border-radius: 15px;
+            padding: 1.8rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .step-card:hover {
+            border-color: #00FFFF;
+            box-shadow: 0 5px 25px rgba(0, 255, 255, 0.2);
+        }
+
+        .step-number {
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.55rem;
+            background: #FF00FF;
+            color: #000;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            letter-spacing: 0.1em;
+        }
+
+        .step-title {
+            font-family: 'Righteous', sans-serif;
+            font-size: 1.2rem;
+            color: #FFD700;
+            margin-bottom: 0.8rem;
+            margin-top: 0.3rem;
+        }
+
+        .step-text {
+            color: #ccc;
+            line-height: 1.85;
+            margin-bottom: 0.8rem;
+        }
+
+        .step-text strong { color: #00FFFF; }
+        .step-text a { color: #00FFFF; }
+
+        .step-list {
+            list-style: none;
+            margin: 0.5rem 0;
+        }
+
+        .step-list li {
+            padding: 0.35rem 0 0.35rem 1.5rem;
+            position: relative;
+            color: #ccc;
+            line-height: 1.75;
+        }
+
+        .step-list li::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #FF00FF;
+            font-weight: bold;
+        }
+
+        .step-list-num {
+            list-style: none;
+            margin: 0.5rem 0;
+            counter-reset: stepnum;
+        }
+
+        .step-list-num li {
+            padding: 0.4rem 0 0.4rem 2.5rem;
+            position: relative;
+            color: #ccc;
+            line-height: 1.8;
+            counter-increment: stepnum;
+        }
+
+        .step-list-num li::before {
+            content: counter(stepnum);
+            position: absolute;
+            left: 0;
+            width: 1.6rem;
+            height: 1.6rem;
+            background: rgba(255, 0, 255, 0.3);
+            border: 1px solid #FF00FF;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.5rem;
+            color: #FFD700;
+            top: 0.35rem;
+        }
+
+        /* CODE BLOCKS */
+        .code-block {
+            background: rgba(10, 10, 30, 0.95);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 1.2rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-block::before {
+            content: attr(data-lang);
+            position: absolute;
+            top: 0;
+            right: 0;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.45rem;
+            background: rgba(0, 255, 255, 0.2);
+            color: #00FFFF;
+            padding: 0.3rem 0.8rem;
+            border-radius: 0 10px 0 8px;
+        }
+
+        .code-block pre {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            line-height: 1.7;
+            color: #e0e0e0;
+            white-space: pre;
+            margin: 0;
+        }
+
+        .code-block .cm { color: #6a9955; }
+        .code-block .kw { color: #c586c0; }
+        .code-block .st { color: #ce9178; }
+        .code-block .vr { color: #9cdcfe; }
+
+        /* INFO BOXES */
+        .info-box {
+            border-radius: 10px;
+            padding: 1rem 1.2rem;
+            margin: 1rem 0;
+            line-height: 1.75;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .info-box.warning {
+            background: rgba(255, 165, 0, 0.1);
+            border: 2px solid #FFA500;
+            color: #FFA500;
+        }
+
+        .info-box.warning strong { color: #FFD700; }
+
+        .info-box.tip {
+            background: rgba(0, 255, 0, 0.06);
+            border: 2px solid #00cc66;
+            color: #66ff99;
+        }
+
+        .info-box.tip strong { color: #00ff88; }
+
+        .info-box.danger {
+            background: rgba(255, 0, 0, 0.08);
+            border: 2px solid #ff3333;
+            color: #ff6666;
+        }
+
+        .info-box.danger strong { color: #ff4444; }
+
+        .info-box.info {
+            background: rgba(0, 150, 255, 0.08);
+            border: 2px solid #4488ff;
+            color: #88bbff;
+        }
+
+        .info-box.info strong { color: #66aaff; }
+
+        /* TABLES */
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .config-table th {
+            background: rgba(255, 0, 255, 0.3);
+            color: #FFD700;
+            font-family: 'Righteous', sans-serif;
+            font-size: 0.9rem;
+            padding: 0.8rem 1rem;
+            text-align: left;
+        }
+
+        .config-table td {
+            padding: 0.6rem 1rem;
+            border-bottom: 1px solid rgba(255, 0, 255, 0.15);
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        .config-table tr:nth-child(even) { background: rgba(0, 0, 0, 0.3); }
+        .config-table tr:hover { background: rgba(0, 255, 255, 0.05); }
+
+        .config-table code {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: #00FFFF;
+            background: rgba(0, 255, 255, 0.1);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+        }
+
+        /* FILE BADGE */
+        .file-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            background: rgba(255, 0, 255, 0.15);
+            border: 1px solid #FF00FF;
+            color: #FF00FF;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            margin-bottom: 0.8rem;
+        }
+
+        .file-badge::before { content: "📄"; }
+
+        /* VOCAB BOX */
+        .vocab-box {
+            background: rgba(100, 0, 200, 0.1);
+            border: 2px solid rgba(150, 0, 255, 0.3);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin: 1rem 0;
+        }
+
+        .vocab-box dt {
+            font-family: 'Righteous', sans-serif;
+            color: #FF00FF;
+            font-size: 1rem;
+            margin-top: 0.6rem;
+        }
+
+        .vocab-box dt:first-child { margin-top: 0; }
+
+        .vocab-box dd {
+            color: #aaa;
+            margin-left: 1rem;
+            margin-bottom: 0.3rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* TOC */
+        .toc {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .toc-title {
+            font-family: 'Righteous', sans-serif;
+            font-size: 1.3rem;
+            color: #00FFFF;
+            margin-bottom: 1rem;
+        }
+
+        .toc-list {
+            list-style: none;
+            columns: 2;
+            column-gap: 2rem;
+        }
+
+        .toc-list li { break-inside: avoid; padding: 0.4rem 0; }
+
+        .toc-list a {
+            color: #ccc;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toc-list a:hover { color: #FF00FF; }
+
+        .toc-list .toc-num {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.45rem;
+            color: #FF00FF;
+            min-width: 2rem;
+        }
+
+        /* CHECKLIST */
+        .checklist { list-style: none; margin: 1rem 0; }
+
+        .checklist li {
+            padding: 0.5rem 0 0.5rem 2rem;
+            position: relative;
+            color: #ccc;
+            line-height: 1.7;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .checklist li::before {
+            content: "☐";
+            position: absolute;
+            left: 0;
+            color: #00FFFF;
+            font-size: 1.1rem;
+        }
+
+        /* CONTACT */
+        .contact-section {
+            margin: 4rem 0 2rem;
+            padding: 3rem 2rem;
+            background: rgba(0, 0, 0, 0.85);
+            border: 3px solid #FFD700;
+            border-radius: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(255, 0, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(0, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .contact-section > * { position: relative; z-index: 2; }
+
+        .contact-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .contact-title {
+            font-family: 'Righteous', sans-serif;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            color: #FFD700;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .contact-text {
+            color: #ccc;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .contact-btn {
+            display: inline-block;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.85rem;
+            color: #000;
+            text-decoration: none;
+            padding: 1.2rem 3rem;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 30px rgba(255, 215, 0, 0.4);
+            letter-spacing: 0.05em;
+        }
+
+        .contact-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 10px 40px rgba(255, 215, 0, 0.6);
+        }
+
+        .contact-note {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 1.2rem;
+            font-style: italic;
+        }
+
+        /* FOOTER */
+        .footer-credit {
+            text-align: center;
+            padding: 2rem 0 1rem;
+            color: #555;
+            font-size: 0.85rem;
+        }
+
+        .footer-credit a { color: #FF00FF; text-decoration: none; }
+        .footer-credit a:hover { text-shadow: 0 0 10px #FF00FF; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            .page-title { font-size: 2rem; }
+            .page-subtitle { font-size: 0.4rem; }
+            .section-title { font-size: 1.5rem; }
+            .subsection-title { font-size: 1.1rem; }
+            .step-card { padding: 1.3rem; }
+            .code-block pre { font-size: 0.7rem; }
+            .arch-flow { flex-direction: column; }
+            .arch-arrow { transform: rotate(90deg); }
+            .arch-node { min-width: 90%; }
+            .nav a { font-size: 0.5rem; padding: 0.6rem 1rem; }
+            .toc-list { columns: 1; }
+        }
+
+        [id] { scroll-margin-top: 1rem; }
+
+        /* COLLAPSIBLE CODE */
+        .code-collapse {
+            margin: 1rem 0;
+        }
+
+        .code-collapse summary {
+            font-family: 'Righteous', sans-serif;
+            font-size: 1rem;
+            color: #FFD700;
+            cursor: pointer;
+            padding: 0.8rem 1.2rem;
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            transition: all 0.3s;
+            list-style: none;
+        }
+
+        .code-collapse summary::-webkit-details-marker { display: none; }
+
+        .code-collapse summary::before {
+            content: "▶ ";
+            font-size: 0.8rem;
+        }
+
+        .code-collapse[open] summary::before {
+            content: "▼ ";
+        }
+
+        .code-collapse summary:hover {
+            border-color: #FFD700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .code-collapse[open] summary {
+            border-radius: 10px 10px 0 0;
+            border-bottom: none;
+        }
+
+        .code-collapse .code-block {
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            margin-top: 0;
+        }
+
+        /* MAIL HINT */
+        .mail-hint {
+            background: rgba(255, 215, 0, 0.08);
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            border-radius: 8px;
+            padding: 0.7rem 1rem;
+            margin: 0.8rem 0;
+            font-size: 0.9rem;
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .mail-hint a {
+            color: #FFD700;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .mail-hint a:hover {
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+
+        <!-- NAV -->
+        <div class="nav">
+            <a href="index.html">ACCUEIL</a>
+            <a href="materiel.html">MATÉRIEL</a>
+            <a href="programmation.html" class="active">PROGRAMMATION</a>
+            <a href="temoignages.html">TÉMOIGNAGES</a>
+            <a href="#contact">CONTACT</a>
+        </div>
+
+        <h1 class="page-title">PROGRAMMATION</h1>
+        <p class="page-subtitle">► TUTO TRES DÉTAILLÉ ◄</p>
+
+        <div class="info-box info">
+            <strong>👋 Pas de panique si vous n'avez jamais programmé !</strong>
+            Chaque étape est expliquée en détail. Suivez les étapes dans l'ordre et prenez votre temps. Si vous bloquez, <a href="#contact" style="color:#66aaff;">contactez-moi</a> !
+        </div>
+
+        <div class="vocab-box">
+            <h3 style="color:#FFD700; font-family:'Righteous',sans-serif; margin-bottom:0.5rem;">📖 Petit lexique pour les débutants</h3>
+            <dl>
+                <dt>ESP32</dt><dd>Petit ordinateur miniature (microcontrôleur) avec WiFi intégré. C'est le cerveau du bouton.</dd>
+                <dt>Arduino IDE</dt><dd>Logiciel gratuit pour écrire du code et l'envoyer sur l'ESP32.</dd>
+                <dt>MQTT</dt><dd>Protocole de messagerie léger : l'ESP32 envoie un message, le Raspberry Pi le reçoit.</dd>
+                <dt>Home Assistant (HAOS)</dt><dd>Logiciel domotique gratuit sur le Raspberry Pi. Orchestre tout : messages, musique, lumières.</dd>
+                <dt>Zigbee</dt><dd>Protocole radio pour objets connectés. Contrôle les prises sans fil.</dd>
+                <dt>Téléverser (Upload)</dt><dd>Envoyer le code depuis votre PC vers l'ESP32 via câble USB.</dd>
+                <dt>GPIO</dt><dd>Les "pattes" de l'ESP32 où l'on branche les fils. GPIO 4 = la patte numéro 4.</dd>
+            </dl>
+        </div>
+
+        <!-- ARCHITECTURE -->
+        <div class="architecture-box">
+            <h3 style="color:#FFD700; font-family:'Righteous',sans-serif; text-align:center; margin-bottom:1rem; position:relative; z-index:2;">Comment ça marche (vue d'ensemble)</h3>
+            <div class="arch-flow">
+                <div class="arch-node"><div class="arch-node-icon">🎛️</div><div class="arch-node-label">Télécommande</div><div class="arch-node-sub">Bouton RF 433MHz</div></div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node"><div class="arch-node-icon">📡</div><div class="arch-node-label">ESP32</div><div class="arch-node-sub">Reçoit le signal</div></div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node"><div class="arch-node-icon">📨</div><div class="arch-node-label">MQTT</div><div class="arch-node-sub">Via le WiFi</div></div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node"><div class="arch-node-icon">🍓</div><div class="arch-node-label">Raspberry Pi</div><div class="arch-node-sub">Home Assistant</div></div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node"><div class="arch-node-icon">🪩</div><div class="arch-node-label">DISCO !</div><div class="arch-node-sub">Son + Lumières</div></div>
+            </div>
+        </div>
+
+        <!-- TOC -->
+        <div class="toc">
+            <div class="toc-title">📋 Sommaire — Cliquez pour naviguer</div>
+            <ul class="toc-list">
+                <li><a href="#s01"><span class="toc-num">01</span> Installer Arduino IDE</a></li>
+                <li><a href="#s02"><span class="toc-num">02</span> Mettre Arduino en français</a></li>
+                <li><a href="#s03"><span class="toc-num">03</span> Ajouter le support ESP32</a></li>
+                <li><a href="#s04"><span class="toc-num">04</span> Bibliothèque MQTT</a></li>
+                <li><a href="#s05"><span class="toc-num">05</span> Paramétrer la carte</a></li>
+                <li><a href="#s06"><span class="toc-num">06</span> Brancher l'ESP32</a></li>
+                <li><a href="#s07"><span class="toc-num">07</span> Le code &amp; le câblage</a></li>
+                <li><a href="#s08"><span class="toc-num">08</span> Téléverser le code</a></li>
+                <li><a href="#s09"><span class="toc-num">09</span> Installer Home Assistant</a></li>
+                <li><a href="#s10"><span class="toc-num">10</span> Les add-ons</a></li>
+                <li><a href="#s11"><span class="toc-num">11</span> Configuration audio</a></li>
+                <li><a href="#s12"><span class="toc-num">12</span> Capteurs MQTT</a></li>
+                <li><a href="#s13"><span class="toc-num">13</span> Configuration Zigbee</a></li>
+                <li><a href="#s14"><span class="toc-num">14</span> Automatisations</a></li>
+                <li><a href="#s15"><span class="toc-num">15</span> Tests &amp; Dépannage</a></li>
+                <li><a href="#contact"><span class="toc-num">16</span> Contact</a></li>
+            </ul>
+        </div>
+
+        <!-- 01 -->
+        <h2 class="section-title" id="s01">⚡ 01 — Installer Arduino IDE</h2>
+        <div class="step-card"><span class="step-number">ÉTAPE 1.1</span><h3 class="step-title">Télécharger</h3>
+            <p class="step-text">Arduino IDE est le logiciel gratuit qui permet de programmer l'ESP32.</p>
+            <ol class="step-list-num">
+                <li>Ouvrir votre navigateur (Chrome, Firefox, Edge...)</li>
+                <li>Aller sur <a href="https://www.arduino.cc/en/software" target="_blank" style="color:#00FFFF;"><strong>arduino.cc/en/software</strong></a></li>
+                <li>Télécharger pour votre système :<br>— <strong>Windows</strong> : "Win 10 and newer, 64 bits"<br>— <strong>Mac</strong> : "macOS"<br>— <strong>Linux</strong> : "AppImage 64 bits"</li>
+                <li>Cliquer <strong>"Just Download"</strong> (gratuit)</li>
+            </ol>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 1.2</span><h3 class="step-title">Installer</h3>
+            <ol class="step-list-num">
+                <li><strong>Windows</strong> : double-cliquer le .exe, "Suivant" à chaque étape, "Installer"</li>
+                <li><strong>Mac</strong> : ouvrir le .dmg, glisser dans Applications</li>
+            </ol>
+            <div class="info-box tip"><strong>💡 Première ouverture</strong>Arduino IDE met 1-2 minutes à s'ouvrir la première fois. C'est normal !</div>
+        </div>
+
+        <!-- 02 -->
+        <h2 class="section-title" id="s02">🌍 02 — Mettre Arduino IDE en français</h2>
+        <div class="step-card"><span class="step-number">POURQUOI</span><h3 class="step-title">Pourquoi changer la langue ?</h3>
+            <p class="step-text">Par défaut, Arduino IDE est <strong>en anglais</strong>. Ce tutoriel utilise les noms de menus <strong>en français</strong>. Changez la langue maintenant pour suivre facilement.</p>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 2.1</span><h3 class="step-title">Changer la langue</h3>
+            <ol class="step-list-num">
+                <li>Ouvrir Arduino IDE</li>
+                <li>Cliquer sur <strong>File</strong> (en haut à gauche)</li>
+                <li>Cliquer sur <strong>Preferences...</strong> (en bas du menu)</li>
+                <li>En haut de la fenêtre, repérer <strong>"Language"</strong></li>
+                <li>Cliquer le menu déroulant, sélectionner <strong>"Français"</strong></li>
+                <li>Cliquer <strong>OK</strong></li>
+                <li><strong>Fermer et rouvrir Arduino IDE</strong></li>
+            </ol>
+            <div class="info-box tip"><strong>💡 Raccourci</strong>Ouvrir les Préférences : <strong>Ctrl + ,</strong> (Windows) ou <strong>Cmd + ,</strong> (Mac)</div>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 2.2</span><h3 class="step-title">Vérifier et table d'équivalence</h3>
+            <p class="step-text">Après redémarrage, les menus sont en français. Si vous restez en anglais :</p>
+            <table class="config-table">
+                <tr><th>Français (ce tuto)</th><th>English</th></tr>
+                <tr><td>Fichier → Préférences</td><td>File → Preferences</td></tr>
+                <tr><td>Outils → Carte</td><td>Tools → Board</td></tr>
+                <tr><td>Outils → Port</td><td>Tools → Port</td></tr>
+                <tr><td>Outils → Gérer les bibliothèques</td><td>Tools → Manage Libraries</td></tr>
+                <tr><td>Téléverser</td><td>Upload</td></tr>
+                <tr><td>Moniteur Série</td><td>Serial Monitor</td></tr>
+            </table>
+        </div>
+
+        <!-- 03 -->
+        <h2 class="section-title" id="s03">🔧 03 — Ajouter le support ESP32</h2>
+        <div class="step-card"><span class="step-number">ÉTAPE 3.1</span><h3 class="step-title">Ajouter l'URL Espressif</h3>
+            <ol class="step-list-num">
+                <li><strong>Fichier → Préférences</strong></li>
+                <li>Champ <strong>"URL de gestionnaire de cartes supplémentaires"</strong></li>
+                <li>Coller cette URL :</li>
+            </ol>
+            <div class="code-block" data-lang="URL"><pre>https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json</pre></div>
+            <ol class="step-list-num" style="counter-reset:stepnum 3"><li>Cliquer <strong>OK</strong> deux fois</li></ol>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 3.2</span><h3 class="step-title">Installer le package</h3>
+            <ol class="step-list-num">
+                <li><strong>Outils → Carte → Gestionnaire de cartes</strong></li>
+                <li>Rechercher <strong>esp32</strong></li>
+                <li>Installer <strong>"esp32 by Espressif Systems"</strong> (~300 Mo, 5-10 min)</li>
+            </ol>
+        </div>
+
+        <!-- 04 -->
+        <h2 class="section-title" id="s04">📚 04 — Bibliothèque MQTT</h2>
+        <div class="step-card"><span class="step-number">ÉTAPE 4</span><h3 class="step-title">Installer PubSubClient</h3>
+            <ol class="step-list-num">
+                <li><strong>Outils → Gérer les bibliothèques</strong> (Ctrl+Shift+I)</li>
+                <li>Rechercher <strong>PubSubClient</strong></li>
+                <li>Installer <strong>"PubSubClient" par Nick O'Leary</strong></li>
+            </ol>
+        </div>
+
+        <!-- 05 -->
+        <h2 class="section-title" id="s05">⚙️ 05 — Paramétrer la carte</h2>
+        <div class="step-card"><span class="step-number">ÉTAPE 5</span><h3 class="step-title">Configurer ESP32 Dev Module</h3>
+            <ol class="step-list-num"><li><strong>Outils → Carte → esp32 → ESP32 Dev Module</strong></li></ol>
+            <table class="config-table">
+                <tr><th>Paramètre</th><th>Valeur</th><th>Explication</th></tr>
+                <tr><td>Upload Speed</td><td><code>921600</code></td><td>Vitesse max</td></tr>
+                <tr><td>CPU Frequency</td><td><code>240MHz (WiFi/BT)</code></td><td>Nécessaire pour WiFi</td></tr>
+                <tr><td>Flash Mode</td><td><code>DIO</code></td><td>Le plus compatible</td></tr>
+                <tr><td>Flash Size</td><td><code>4MB (32Mb)</code></td><td>Standard</td></tr>
+                <tr><td>Partition Scheme</td><td><code>Default 4MB with spiffs</code></td><td>Par défaut</td></tr>
+                <tr><td>PSRAM</td><td><code>Disabled</code></td><td>Pas sur nos cartes</td></tr>
+            </table>
+            <div class="info-box danger"><strong>🔴 Flash Mode DIO obligatoire</strong>Le mode QIO peut causer des erreurs sur certains ESP32 bon marché.</div>
+        </div>
+
+        <!-- 06 -->
+        <h2 class="section-title" id="s06">🔌 06 — Brancher l'ESP32 au PC</h2>
+        <div class="step-card"><span class="step-number">ÉTAPE 6.1</span><h3 class="step-title">Le bon câble USB</h3>
+            <p class="step-text">Piège classique ! Il existe deux types de câbles micro-USB :</p>
+            <ul class="step-list">
+                <li><strong>Câble de charge</strong> : ne transmet QUE l'électricité → ne marche PAS</li>
+                <li><strong>Câble de données</strong> : transmet électricité ET données → c'est celui qu'il faut</li>
+            </ul>
+            <div class="info-box warning"><strong>⚠️ Problème n°1 des débutants</strong>"Ça marche pas" ? Dans 50% des cas c'est le câble. Essayez-en un autre !</div>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 6.2</span><h3 class="step-title">Driver USB (si nécessaire)</h3>
+            <p class="step-text">Si aucun port n'apparaît dans <strong>Outils → Port</strong>, regardez la puce noire près du port USB de l'ESP32 :</p>
+            <table class="config-table">
+                <tr><th>Puce</th><th>Driver</th><th>Lien</th></tr>
+                <tr><td><code>CH340</code></td><td>CH340</td><td><a href="https://sparks.gogo.co.nz/ch340.html" target="_blank" style="color:#00FFFF;">sparks.gogo.co.nz/ch340</a></td></tr>
+                <tr><td><code>CP2102</code></td><td>CP210x</td><td><a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" style="color:#00FFFF;">silabs.com</a></td></tr>
+            </table>
+            <div class="info-box tip"><strong>💡 Astuce</strong>Débranchez l'ESP32, notez les ports. Rebranchez : le nouveau port = l'ESP32.</div>
+        </div>
+
+        <!-- 07 -->
+        <h2 class="section-title" id="s07">💻 07 — Le code &amp; le câblage</h2>
+        <div class="step-card"><span class="step-number">CÂBLAGE</span><h3 class="step-title">Brancher le récepteur RF</h3>
+            <table class="config-table">
+                <tr><th>Récepteur RF</th><th>ESP32</th><th>Rôle</th></tr>
+                <tr><td><code>VCC</code></td><td><code>3.3V</code></td><td>Alimentation</td></tr>
+                <tr><td><code>GND</code></td><td><code>GND</code></td><td>Masse</td></tr>
+                <tr><td><code>DATA / OUT</code></td><td><code>GPIO 4</code></td><td>Signal</td></tr>
+            </table>
+            <div class="info-box danger"><strong>🔴 VCC sur 3.3V, PAS 5V !</strong>Le 5V peut endommager le récepteur.</div>
+        </div>
+        <div class="step-card"><span class="step-number">CODE</span><h3 class="step-title">Configurer Disco_Valoulouz.ino</h3>
+            <p class="step-text">Ouvrir le fichier et modifier ces lignes :</p>
+            <div class="code-block" data-lang="C++ — À MODIFIER"><pre><span class="cm">// WiFi — Remplacez par VOS identifiants</span>
+<span class="kw">const char*</span> <span class="vr">WIFI_SSID</span>     = <span class="st">"TON_WIFI"</span>;       <span class="cm">// ← Votre réseau WiFi</span>
+<span class="kw">const char*</span> <span class="vr">WIFI_PASSWORD</span> = <span class="st">"MDP_WIFI"</span>;       <span class="cm">// ← Votre mot de passe</span>
+
+<span class="cm">// MQTT — IP du Raspberry Pi + identifiants (créés à l'étape 10)</span>
+<span class="kw">const char*</span> <span class="vr">MQTT_BROKER</span>   = <span class="st">"192.168.1.40"</span>;
+<span class="kw">const char*</span> <span class="vr">MQTT_USER</span>     = <span class="st">"mqtt_esp32"</span>;    <span class="cm">// ← Utilisateur MQTT</span>
+<span class="kw">const char*</span> <span class="vr">MQTT_PASS</span>     = <span class="st">"mqtt1234"</span>;      <span class="cm">// ← Mot de passe MQTT</span></pre></div>
+            <div class="info-box danger"><strong>🔴 Gardez les guillemets et le point-virgule !</strong>Le texte doit être entre <code>"..."</code> et la ligne finit par <code>;</code></div>
+            <h4 class="subsection-title">Ce que fait le code</h4>
+            <ul class="step-list">
+                <li>Se connecte au <strong>WiFi</strong> puis au <strong>broker MQTT</strong></li>
+                <li>Écoute le récepteur RF sur <strong>GPIO 4</strong></li>
+                <li>Signal reçu → envoie <strong>"pressed"</strong> en MQTT</li>
+                <li>Après <strong>30 sec</strong> → envoie <strong>"stopped"</strong></li>
+                <li>Commandes : <code>stop</code>, <code>test</code>, <code>status</code>, <code>reboot</code></li>
+            </ul>
+            <div class="mail-hint">📬 <strong>Pas envie de taper ?</strong> Je peux vous envoyer le fichier <strong>Disco_Valoulouz.ino prêt à l'emploi</strong> par email. <a href="/cdn-cgi/l/email-protection#c1a5a8b2a2aeb7a0adaeb4adaeb4bb81b1b3aeb5aeafefaca4feb2b4a3aba4a2b5fc85a8b2a2aee4f3f197a0adaeb4adaeb4bbe4f3f1ece4f3f185a4aca0afa5a4e4f3f1a7a8a2a9a8a4b3e4f3f1efa8afaee7a3aea5b8fc83aeafabaeb4b3e4f3f197a0adaeb4adaeb4bbe4f382e4f180e4f18091aeb4b3b3a0a8b2ecb5b4e4f3f1ace4f3f6a4afb7aeb8a4b3e4f3f1ada4e4f3f1a7a8a2a9a8a4b3e4f3f185a8b2a2ae9e97a0adaeb4adaeb4bbefa8afaee4f3f1e4f287e4f1808ca4b3a2a8e4f3f1e0">Demandez-le par mail →</a></div>
+            <details class="code-collapse">
+                <summary>📜 Voir le code complet — Disco_Valoulouz.ino (cliquez pour déplier)</summary>
+                <div class="code-block" data-lang="C++ — Disco_Valoulouz.ino"><pre><span class="cm">/*
+ * ═══════════════════════════════════════════════════════════
+ *  DISCO VALOULOUZ — ESP32 MQTT Alert System
+ *  by Valoulouz
+ * ═══════════════════════════════════════════════════════════
+ *  Récepteur RF 433MHz → ESP32 → MQTT → Raspberry Pi (HAOS)
+ * ═══════════════════════════════════════════════════════════
+ */</span>
+
+<span class="kw">#include</span> &lt;Arduino.h&gt;
+<span class="kw">#include</span> &lt;WiFi.h&gt;
+<span class="kw">#include</span> &lt;PubSubClient.h&gt;
+
+<span class="cm">// ═══ CONFIGURATION — À MODIFIER ═══</span>
+<span class="kw">const char*</span> <span class="vr">WIFI_SSID</span>     = <span class="st">"TON_WIFI"</span>;        <span class="cm">// ← Votre WiFi</span>
+<span class="kw">const char*</span> <span class="vr">WIFI_PASSWORD</span> = <span class="st">"MDP_WIFI"</span>;        <span class="cm">// ← Votre mot de passe</span>
+<span class="kw">const char*</span> <span class="vr">MQTT_BROKER</span>   = <span class="st">"192.168.1.40"</span>;   <span class="cm">// ← IP du Raspberry Pi</span>
+<span class="kw">const int</span>   <span class="vr">MQTT_PORT</span>     = <span class="st">1883</span>;
+<span class="kw">const char*</span> <span class="vr">MQTT_CLIENT</span>   = <span class="st">"esp32-alerte-jvf"</span>;
+<span class="kw">const char*</span> <span class="vr">MQTT_USER</span>     = <span class="st">"mqtt_esp32"</span>;    <span class="cm">// ← Utilisateur MQTT (créé à l'étape 10)</span>
+<span class="kw">const char*</span> <span class="vr">MQTT_PASS</span>     = <span class="st">"mqtt1234"</span>;
+
+<span class="cm">// Topics MQTT</span>
+<span class="kw">const char*</span> <span class="vr">TOPIC_ALERTE</span>  = <span class="st">"jvf/alerte/bouton"</span>;
+<span class="kw">const char*</span> <span class="vr">TOPIC_STATUS</span>  = <span class="st">"jvf/alerte/status"</span>;
+<span class="kw">const char*</span> <span class="vr">TOPIC_CMD</span>     = <span class="st">"jvf/alerte/cmd"</span>;
+
+<span class="cm">// Récepteur RF</span>
+<span class="kw">const int</span>   <span class="vr">RF_PIN</span>        = <span class="st">4</span>;
+<span class="kw">const int</span>   <span class="vr">DEBOUNCE_MS</span>   = <span class="st">50</span>;
+<span class="kw">const unsigned long</span> <span class="vr">COOLDOWN_MS</span>  = <span class="st">1000</span>;
+<span class="kw">const unsigned long</span> <span class="vr">ALERT_DURATION</span> = <span class="st">30000</span>;  <span class="cm">// 30 sec</span>
+<span class="kw">const unsigned long</span> <span class="vr">RECONNECT_DELAY</span> = <span class="st">5000</span>;
+<span class="kw">const unsigned long</span> <span class="vr">WIFI_TIMEOUT</span>    = <span class="st">30000</span>;
+<span class="kw">const unsigned long</span> <span class="vr">HEARTBEAT_MS</span>    = <span class="st">30000</span>;
+
+<span class="cm">// Variables globales</span>
+WiFiClient   espClient;
+PubSubClient <span class="fn">mqtt</span>(espClient);
+<span class="kw">bool</span>          <span class="vr">lastRFState</span>    = HIGH;
+<span class="kw">unsigned long</span> <span class="vr">lastTrigger</span>    = <span class="st">0</span>;
+<span class="kw">bool</span>          <span class="vr">alertActive</span>    = <span class="st">false</span>;
+<span class="kw">unsigned long</span> <span class="vr">alertStart</span>     = <span class="st">0</span>;
+<span class="kw">unsigned long</span> <span class="vr">lastReconnect</span>  = <span class="st">0</span>;
+<span class="kw">unsigned long</span> <span class="vr">lastHeartbeat</span>  = <span class="st">0</span>;
+
+<span class="cm">// Prototypes</span>
+<span class="kw">void</span> <span class="fn">connectWiFi</span>();
+<span class="kw">void</span> <span class="fn">connectMQTT</span>();
+<span class="kw">void</span> <span class="fn">mqttCallback</span>(<span class="kw">char*</span> topic, <span class="kw">byte*</span> payload, <span class="kw">unsigned int</span> length);
+<span class="kw">void</span> <span class="fn">handleRF</span>();
+<span class="kw">void</span> <span class="fn">startAlert</span>();
+<span class="kw">void</span> <span class="fn">endAlert</span>(<span class="kw">const char*</span> reason);
+
+<span class="cm">// ═══ SETUP ═══</span>
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  Serial.<span class="fn">begin</span>(<span class="st">115200</span>);
+  <span class="fn">delay</span>(<span class="st">500</span>);
+  Serial.<span class="fn">println</span>(<span class="st">"╔══════════════════════════════════════╗"</span>);
+  Serial.<span class="fn">println</span>(<span class="st">"║     BOUTON D'ALERTE JVF              ║"</span>);
+  Serial.<span class="fn">println</span>(<span class="st">"║     ESP32 → MQTT → Raspberry Pi      ║"</span>);
+  Serial.<span class="fn">println</span>(<span class="st">"╚══════════════════════════════════════╝"</span>);
+
+  <span class="fn">pinMode</span>(RF_PIN, INPUT_PULLUP);
+  <span class="fn">connectWiFi</span>();
+  mqtt.<span class="fn">setServer</span>(MQTT_BROKER, MQTT_PORT);
+  mqtt.<span class="fn">setCallback</span>(mqttCallback);
+  mqtt.<span class="fn">setKeepAlive</span>(<span class="st">60</span>);
+  <span class="fn">connectMQTT</span>();
+  Serial.<span class="fn">println</span>(<span class="st">"✅ SYSTÈME PRÊT — En attente RF..."</span>);
+}
+
+<span class="cm">// ═══ LOOP ═══</span>
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">if</span> (!mqtt.<span class="fn">connected</span>()) {
+    <span class="kw">unsigned long</span> now = <span class="fn">millis</span>();
+    <span class="kw">if</span> (now - lastReconnect > RECONNECT_DELAY) {
+      lastReconnect = now;
+      <span class="fn">connectMQTT</span>();
+    }
+  }
+  mqtt.<span class="fn">loop</span>();
+
+  <span class="kw">if</span> (<span class="fn">millis</span>() - lastHeartbeat > HEARTBEAT_MS) {
+    lastHeartbeat = <span class="fn">millis</span>();
+    <span class="kw">if</span> (mqtt.<span class="fn">connected</span>()) {
+      String hb = <span class="st">"online|alert:"</span> + String(alertActive ? <span class="st">"active"</span> : <span class="st">"idle"</span>);
+      mqtt.<span class="fn">publish</span>(TOPIC_STATUS, hb.<span class="fn">c_str</span>());
+    }
+  }
+
+  <span class="fn">handleRF</span>();
+
+  <span class="kw">if</span> (alertActive && (<span class="fn">millis</span>() - alertStart >= ALERT_DURATION)) {
+    <span class="fn">endAlert</span>(<span class="st">"timeout_30s"</span>);
+  }
+}
+
+<span class="cm">// ═══ GESTION RF ═══</span>
+<span class="kw">void</span> <span class="fn">handleRF</span>() {
+  <span class="kw">bool</span> rfState = <span class="fn">digitalRead</span>(RF_PIN);
+  <span class="kw">unsigned long</span> now = <span class="fn">millis</span>();
+
+  <span class="kw">if</span> (rfState == LOW && lastRFState == HIGH) {
+    <span class="kw">if</span> (now - lastTrigger > COOLDOWN_MS) {
+      <span class="fn">delay</span>(DEBOUNCE_MS);
+      <span class="kw">if</span> (<span class="fn">digitalRead</span>(RF_PIN) == LOW) {
+        lastTrigger = now;
+        <span class="kw">if</span> (!alertActive) {
+          Serial.<span class="fn">println</span>(<span class="st">"[RF] 🔴 SIGNAL REÇU → Déclenchement"</span>);
+          <span class="fn">startAlert</span>();
+        }
+      }
+    }
+  }
+  lastRFState = rfState;
+  <span class="fn">delay</span>(<span class="st">10</span>);
+}
+
+<span class="cm">// ═══ DÉMARRER L'ALERTE ═══</span>
+<span class="kw">void</span> <span class="fn">startAlert</span>() {
+  alertActive = <span class="st">true</span>;
+  alertStart  = <span class="fn">millis</span>();
+  Serial.<span class="fn">println</span>(<span class="st">"🚨 ALERTE DÉCLENCHÉE !"</span>);
+  <span class="kw">if</span> (mqtt.<span class="fn">connected</span>()) {
+    mqtt.<span class="fn">publish</span>(TOPIC_ALERTE, <span class="st">"pressed"</span>, <span class="st">false</span>);
+    mqtt.<span class="fn">publish</span>(TOPIC_STATUS, <span class="st">"alert:active"</span>, <span class="st">false</span>);
+  } <span class="kw">else</span> {
+    <span class="fn">connectMQTT</span>();
+    <span class="kw">if</span> (mqtt.<span class="fn">connected</span>()) mqtt.<span class="fn">publish</span>(TOPIC_ALERTE, <span class="st">"pressed"</span>, <span class="st">false</span>);
+  }
+}
+
+<span class="cm">// ═══ TERMINER L'ALERTE ═══</span>
+<span class="kw">void</span> <span class="fn">endAlert</span>(<span class="kw">const char*</span> reason) {
+  <span class="kw">if</span> (!alertActive) <span class="kw">return</span>;
+  alertActive = <span class="st">false</span>;
+  <span class="kw">if</span> (mqtt.<span class="fn">connected</span>()) {
+    mqtt.<span class="fn">publish</span>(TOPIC_ALERTE, <span class="st">"stopped"</span>, <span class="st">false</span>);
+    mqtt.<span class="fn">publish</span>(TOPIC_STATUS, <span class="st">"online|alert:idle"</span>, <span class="st">false</span>);
+  }
+  Serial.<span class="fn">println</span>(<span class="st">"✅ Prêt pour une nouvelle alerte"</span>);
+}
+
+<span class="cm">// ═══ CALLBACK MQTT ═══</span>
+<span class="kw">void</span> <span class="fn">mqttCallback</span>(<span class="kw">char*</span> topic, <span class="kw">byte*</span> payload, <span class="kw">unsigned int</span> length) {
+  String msg = <span class="st">""</span>;
+  <span class="kw">for</span> (<span class="kw">unsigned int</span> i = <span class="st">0</span>; i &lt; length; i++) msg += (<span class="kw">char</span>)payload[i];
+  msg.<span class="fn">trim</span>();
+
+  <span class="kw">if</span> (String(topic) != TOPIC_CMD) <span class="kw">return</span>;
+
+  <span class="kw">if</span> (msg == <span class="st">"stop"</span>) {
+    <span class="kw">if</span> (alertActive) <span class="fn">endAlert</span>(<span class="st">"commande_stop"</span>);
+  } <span class="kw">else if</span> (msg == <span class="st">"test"</span>) {
+    <span class="kw">if</span> (!alertActive) <span class="fn">startAlert</span>();
+  } <span class="kw">else if</span> (msg == <span class="st">"status"</span>) {
+    String s = <span class="st">"online|alert:"</span> + String(alertActive ? <span class="st">"active"</span> : <span class="st">"idle"</span>);
+    mqtt.<span class="fn">publish</span>(TOPIC_STATUS, s.<span class="fn">c_str</span>());
+  } <span class="kw">else if</span> (msg == <span class="st">"reboot"</span>) {
+    mqtt.<span class="fn">publish</span>(TOPIC_STATUS, <span class="st">"rebooting"</span>);
+    <span class="fn">delay</span>(<span class="st">2000</span>);
+    ESP.<span class="fn">restart</span>();
+  }
+}
+
+<span class="cm">// ═══ CONNEXION WIFI ═══</span>
+<span class="kw">void</span> <span class="fn">connectWiFi</span>() {
+  WiFi.<span class="fn">mode</span>(WIFI_STA);
+  WiFi.<span class="fn">setHostname</span>(MQTT_CLIENT);
+  WiFi.<span class="fn">begin</span>(WIFI_SSID, WIFI_PASSWORD);
+  <span class="kw">unsigned long</span> start = <span class="fn">millis</span>();
+  <span class="kw">while</span> (WiFi.<span class="fn">status</span>() != WL_CONNECTED) {
+    <span class="fn">delay</span>(<span class="st">500</span>);
+    <span class="kw">if</span> (<span class="fn">millis</span>() - start > WIFI_TIMEOUT) ESP.<span class="fn">restart</span>();
+  }
+  Serial.<span class="fn">println</span>(<span class="st">"[WiFi] ✅ Connecté !"</span>);
+}
+
+<span class="cm">// ═══ CONNEXION MQTT ═══</span>
+<span class="kw">void</span> <span class="fn">connectMQTT</span>() {
+  <span class="kw">if</span> (WiFi.<span class="fn">status</span>() != WL_CONNECTED) <span class="fn">connectWiFi</span>();
+  <span class="kw">int</span> attempts = <span class="st">0</span>;
+  <span class="kw">while</span> (!mqtt.<span class="fn">connected</span>() && attempts &lt; <span class="st">3</span>) {
+    attempts++;
+    <span class="kw">bool</span> ok = (<span class="fn">strlen</span>(MQTT_USER) > <span class="st">0</span>)
+      ? mqtt.<span class="fn">connect</span>(MQTT_CLIENT, MQTT_USER, MQTT_PASS, TOPIC_STATUS, <span class="st">1</span>, <span class="st">true</span>, <span class="st">"offline"</span>)
+      : mqtt.<span class="fn">connect</span>(MQTT_CLIENT, NULL, NULL, TOPIC_STATUS, <span class="st">1</span>, <span class="st">true</span>, <span class="st">"offline"</span>);
+    <span class="kw">if</span> (ok) {
+      mqtt.<span class="fn">publish</span>(TOPIC_STATUS, <span class="st">"online"</span>, <span class="st">true</span>);
+      mqtt.<span class="fn">subscribe</span>(TOPIC_CMD);
+    } <span class="kw">else</span> {
+      <span class="fn">delay</span>(<span class="st">2000</span>);
+    }
+  }
+}</pre></div>
+            </details>
+        </div>
+
+        <!-- 08 -->
+        <h2 class="section-title" id="s08">🚀 08 — Téléverser le code</h2>
+        <div class="step-card"><span class="step-number">ÉTAPE 8.1</span><h3 class="step-title">Compiler</h3>
+            <ol class="step-list-num">
+                <li>Cliquer le bouton <strong>✓ (coche)</strong> = "Vérifier"</li>
+                <li>Attendre <strong>"La compilation est terminée."</strong></li>
+            </ol>
+            <div class="info-box danger"><strong>🔴 Erreurs courantes</strong>— "PubSubClient.h: No such file" → installer la bibliothèque (section 04)<br>— "WiFi.h: No such file" → sélectionner la carte ESP32 (section 05)</div>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 8.2</span><h3 class="step-title">Envoyer</h3>
+            <ol class="step-list-num">
+                <li>Cliquer le bouton <strong>→ (flèche)</strong> = "Téléverser"</li>
+                <li>Attendre <strong>"Leaving... Hard resetting..."</strong></li>
+            </ol>
+            <div class="info-box warning"><strong>⚠️ Bloqué sur "Connecting..." ?</strong>Maintenir le bouton <strong>BOOT</strong> de l'ESP32 pendant le transfert.</div>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 8.3</span><h3 class="step-title">Moniteur Série</h3>
+            <ol class="step-list-num">
+                <li>Cliquer l'icône <strong>loupe</strong> (Moniteur Série)</li>
+                <li>Régler sur <strong>115200 baud</strong></li>
+                <li>Appuyer <strong>RST</strong> sur l'ESP32</li>
+            </ol>
+            <div class="code-block" data-lang="MONITEUR SÉRIE"><pre>╔══════════════════════════════════════╗
+║     BOUTON D'ALERTE JVF              ║
+╚══════════════════════════════════════╝
+[WiFi] ✅ Connecté !
+[MQTT] ✅ Connecté !
+✅ SYSTÈME PRÊT — En attente RF...</pre></div>
+            <p class="step-text">Si vous voyez ça, <strong>bravo ! L'ESP32 fonctionne !</strong> 🎉</p>
+            <div class="info-box info"><strong>📝 WiFi ne se connecte pas ?</strong>L'ESP32 supporte uniquement le <strong>WiFi 2.4 GHz</strong> (pas 5 GHz).</div>
+        </div>
+
+        <!-- 09 -->
+        <h2 class="section-title" id="s09">🍓 09 — Installer Home Assistant</h2>
+        <div class="step-card"><span class="step-number">ÉTAPE 9.1</span><h3 class="step-title">Flasher la carte SD</h3>
+            <ol class="step-list-num">
+                <li>Télécharger <strong>Balena Etcher</strong> : <a href="https://etcher.balena.io/" target="_blank" style="color:#00FFFF;">etcher.balena.io</a></li>
+                <li>Télécharger l'image HAOS <strong>Raspberry Pi 3 (32-bit)</strong> : <a href="https://www.home-assistant.io/installation/raspberrypi" target="_blank" style="color:#00FFFF;">home-assistant.io</a></li>
+                <li>Dans Etcher : Flash from file → carte SD → <strong>Flash!</strong></li>
+            </ol>
+            <div class="mail-hint">📬 <strong>Pas envie de tout configurer ?</strong> Je peux vous fournir un lien vers une <strong>image complète de Home Assistant déjà configurée</strong>, prête à flasher sur carte SD. <a href="/cdn-cgi/l/email-protection#31555842525e47505d5e445d5e444b7141435e455e5f1f5c540e4244535b5452450c755842525e14030167505d5e445d5e444b1403011c14030175545c505f5554140301585c50565414030179707e6217535e55480c735e5f5b5e444314030167505d5e445d5e444b140372140170140170615e4443435058421c45441403015c140306545f475e4854431403015d541403015d58545f14030155541403015d140306585c50565414030179707e6214030141431472021470704554140301147202147001140301575d50425954431403011402771401707c5443525814030110">Demandez-le par mail →</a></div>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 9.2</span><h3 class="step-title">Premier démarrage</h3>
+            <ol class="step-list-num">
+                <li>Insérer la carte SD dans le Raspberry Pi</li>
+                <li>Brancher <strong>câble Ethernet</strong>, <strong>dongle Zigbee</strong>, <strong>enceintes</strong></li>
+                <li>Brancher l'alimentation → patienter <strong>15-20 minutes</strong></li>
+            </ol>
+            <div class="info-box danger"><strong>🔴 Ne PAS débrancher !</strong>Le premier boot installe tout. Couper = recommencer.</div>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 9.3</span><h3 class="step-title">Accéder à Home Assistant</h3>
+            <div class="code-block" data-lang="URL"><pre>http://homeassistant.local:8123</pre></div>
+            <p class="step-text">Créer un compte admin. Fixer l'IP du RPi dans votre box (ex: <strong>192.168.1.40</strong>).</p>
+        </div>
+
+        <!-- 10 -->
+        <h2 class="section-title" id="s10">🧩 10 — Les add-ons</h2>
+        <p class="step-text" style="text-align:center; margin-bottom:1.5rem;">Accès : <strong>Paramètres → Modules complémentaires → Boutique</strong></p>
+        <div class="step-card"><span class="step-number">MOSQUITTO</span><h3 class="step-title">Mosquitto MQTT Broker</h3>
+            <ol class="step-list-num">
+                <li>Rechercher <strong>"Mosquitto broker"</strong> → Installer</li>
+                <li>Activer <strong>"Démarrer au boot"</strong> + <strong>"Watchdog"</strong> → Démarrer</li>
+                <li>Vérifier dans Paramètres → Intégrations que MQTT apparaît</li>
+            </ol>
+        </div>
+        <div class="step-card"><span class="step-number">MQTT USER</span><h3 class="step-title">Créer l'utilisateur MQTT</h3>
+            <p class="step-text">L'ESP32 et le script audio ont besoin d'un utilisateur MQTT pour se connecter au broker. Deux méthodes possibles :</p>
+            <h4 class="subsection-title">Méthode 1 — Via l'interface HA (recommandé)</h4>
+            <ol class="step-list-num">
+                <li>Aller dans <strong>Paramètres → Personnes → Utilisateurs</strong></li>
+                <li>Cliquer <strong>"Ajouter un utilisateur"</strong></li>
+                <li>Remplir :<br>
+                    — Nom affiché : <code>mqtt_esp32</code><br>
+                    — Identifiant : <code>mqtt_esp32</code><br>
+                    — Mot de passe : <code>mqtt1234</code></li>
+                <li>Décocher <strong>"Administrateur"</strong> (pas nécessaire)</li>
+                <li>Cliquer <strong>Créer</strong></li>
+            </ol>
+            <div class="info-box tip"><strong>💡 Pourquoi un utilisateur dédié ?</strong>L'add-on Mosquitto utilise les comptes utilisateurs de Home Assistant pour l'authentification MQTT. Créer un compte séparé évite d'utiliser votre compte admin.</div>
+            <h4 class="subsection-title">Méthode 2 — Via la configuration Mosquitto (avancé)</h4>
+            <p class="step-text">Si vous préférez un utilisateur local Mosquitto (indépendant de HA) :</p>
+            <ol class="step-list-num">
+                <li>Aller dans <strong>Paramètres → Modules complémentaires → Mosquitto broker → Configuration</strong></li>
+                <li>Ajouter dans la section <strong>"Logins"</strong> :</li>
+            </ol>
+            <div class="code-block" data-lang="YAML — CONFIG MOSQUITTO"><pre><span class="kw">logins</span>:
+  - <span class="vr">username</span>: <span class="st">mqtt_esp32</span>
+    <span class="vr">password</span>: <span class="st">mqtt1234</span></pre></div>
+            <ol class="step-list-num" style="counter-reset:stepnum 2"><li>Sauvegarder → <strong>Redémarrer</strong> l'add-on Mosquitto</li></ol>
+            <h4 class="subsection-title">Vérifier la connexion</h4>
+            <p class="step-text">Dans le <strong>Terminal SSH</strong>, testez que l'utilisateur fonctionne :</p>
+            <div class="code-block" data-lang="TERMINAL"><pre>mosquitto_pub -h 127.0.0.1 -u "mqtt_esp32" -P "mqtt1234" -t "test" -m "hello"</pre></div>
+            <p class="step-text">Si aucune erreur → c'est bon ! 🎉</p>
+            <div class="info-box danger"><strong>🔴 Identifiants utilisés partout</strong>Ce login/mot de passe sera utilisé dans : le code ESP32 (<code>MQTT_USER</code>/<code>MQTT_PASS</code>), le script <code>alert_listener.sh</code>, et les commandes de test. Changez-les partout si vous modifiez les identifiants.</div>
+        </div>
+        <div class="step-card"><span class="step-number">SSH</span><h3 class="step-title">Terminal &amp; SSH</h3>
+            <ol class="step-list-num">
+                <li>Rechercher <strong>"Terminal &amp; SSH"</strong> (officiel) → Installer</li>
+                <li>Activer <strong>"Démarrer au boot"</strong></li>
+                <li>⚠️ <strong>DÉSACTIVER "Protection mode"</strong></li>
+                <li>Démarrer</li>
+            </ol>
+            <div class="info-box danger"><strong>🔴 Protection mode DOIT être OFF</strong>Sinon pas d'accès à l'audio ni au dossier /media/.</div>
+        </div>
+        <div class="step-card"><span class="step-number">SAMBA</span><h3 class="step-title">Samba Share</h3>
+            <p class="step-text">Installer → Démarrer. Accès PC : <code>\\homeassistant.local</code></p>
+        </div>
+
+        <!-- 11 -->
+        <h2 class="section-title" id="s11">🔊 11 — Configuration Audio</h2>
+        <div class="step-card"><span class="step-number">ÉTAPE 11.1</span><h3 class="step-title">Installer mpg123</h3>
+            <p class="step-text">Dans le <strong>Terminal SSH</strong> (barre latérale) :</p>
+            <div class="code-block" data-lang="TERMINAL"><pre>apk add mpg123 mosquitto-clients</pre></div>
+            <div class="info-box warning"><strong>⚠️ Disparaît au reboot !</strong>On résout ça à l'étape 11.4.</div>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 11.2</span><h3 class="step-title">Copier les MP3</h3>
+            <p class="step-text">Nommer : <code>0001.mp3</code> à <code>0080.mp3</code>. Copier dans <code>\\homeassistant.local\media\</code></p>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 11.3</span><h3 class="step-title">Créer alert_listener.sh</h3>
+            <div class="info-box warning"><strong>⚠️ Le copier/coller dans SSH est capricieux !</strong>Le terminal SSH de Home Assistant gère mal les gros blocs : sauts de ligne manquants, caractères spéciaux modifiés... Il est souvent <strong>plus fiable de taper le script à la main</strong> ligne par ligne, ou de me demander les fichiers prêts à installer.</div>
+            <p class="step-text">Si vous souhaitez quand même le faire manuellement, voici le contenu à entrer dans le Terminal SSH :</p>
+            <div class="file-badge">/media/alert_listener.sh</div>
+            <div class="code-block" data-lang="COPIER-COLLER DANS TERMINAL"><pre>cat > /media/alert_listener.sh << 'SCRIPT'
+#!/bin/bash
+which mpg123 || apk add mpg123
+which mosquitto_sub || apk add mosquitto-clients
+
+PIDFILE="/tmp/mpg123.pid"
+HISTFILE="/tmp/mp3_history.txt"
+HIST_SIZE=5
+
+# Vider l'historique au demarrage
+> "$HISTFILE"
+
+cleanup() {
+  if [ -f "$PIDFILE" ]; then
+    kill $(cat "$PIDFILE") 2>/dev/null
+    rm -f "$PIDFILE"
+  fi
+}
+
+play_random() {
+  cleanup
+  FILES=(/media/*.mp3)
+  COUNT=${#FILES[@]}
+  if [ "$COUNT" -eq 0 ]; then
+    echo "[Alert] Aucun MP3 trouve dans /media/"
+    return
+  fi
+
+  # Charger l'historique
+  HISTORY=""
+  if [ -f "$HISTFILE" ]; then
+    HISTORY=$(cat "$HISTFILE")
+  fi
+
+  # Construire la liste des fichiers eligibles (pas dans l'historique)
+  ELIGIBLE=()
+  for F in "${FILES[@]}"; do
+    if ! echo "$HISTORY" | grep -qxF "$F"; then
+      ELIGIBLE+=("$F")
+    fi
+  done
+
+  # Si tous exclus (peu de fichiers), reset l'historique
+  if [ ${#ELIGIBLE[@]} -eq 0 ]; then
+    ELIGIBLE=("${FILES[@]}")
+    > "$HISTFILE"
+  fi
+
+  # Tirage aleatoire parmi les eligibles
+  ECOUNT=${#ELIGIBLE[@]}
+  INDEX=$(od -An -tu4 -N4 /dev/urandom | tr -d ' ')
+  INDEX=$(( INDEX % ECOUNT ))
+  FILE="${ELIGIBLE[$INDEX]}"
+
+  # Ajouter au historique et garder les HIST_SIZE derniers
+  echo "$FILE" &gt;&gt; "$HISTFILE"
+  tail -n "$HIST_SIZE" "$HISTFILE" &gt; "${HISTFILE}.tmp"
+  mv "${HISTFILE}.tmp" "$HISTFILE"
+
+  echo "[Alert] Son lance: $FILE (${#ELIGIBLE[@]}/$COUNT eligibles)"
+  setsid mpg123 --loop -1 "$FILE" &lt;/dev/null &gt;/dev/null 2&gt;&amp;1 &amp;
+  echo $! &gt; "$PIDFILE"
+}
+
+stop_play() {
+  cleanup
+  echo "[Alert] Son stoppe"
+}
+
+echo "[Alert Listener] En écoute..."
+FILES=(/media/*.mp3)
+echo "[Alert Listener] ${#FILES[@]} MP3 detectes, exclusion des $HIST_SIZE derniers joues"
+mosquitto_sub -h 192.168.1.40 -u "mqtt_esp32" -P "mqtt1234" -t "jvf/alerte/bouton" | while read msg; do
+  echo "[Alert] Recu: $msg"
+  if [ "$msg" = "pressed" ]; then
+    play_random
+  elif [ "$msg" = "stopped" ]; then
+    stop_play
+  fi
+done
+SCRIPT
+chmod +x /media/alert_listener.sh</pre></div>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 11.4</span><h3 class="step-title">Auto-démarrage au boot</h3>
+            <div class="file-badge">/data/.bash_profile</div>
+            <div class="code-block" data-lang="COPIER-COLLER DANS TERMINAL"><pre>cat > /data/.bash_profile << 'PROFILE'
+# Auto-start Disco Valoulouz
+apk add mpg123 mosquitto-clients 2>/dev/null
+if ! pgrep -f alert_listener.sh > /dev/null; then
+    nohup /media/alert_listener.sh > /media/alert_listener.log 2>&1 &
+fi
+PROFILE</pre></div>
+            <div class="info-box warning"><strong>⚠️ Seul /data/ persiste</strong>Les dossiers /etc/, /root/ sont réinitialisés à chaque reboot.</div>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 11.5</span><h3 class="step-title">Tester le son</h3>
+            <div class="code-block" data-lang="DÉCLENCHER"><pre>mosquitto_pub -h 127.0.0.1 -u "mqtt_esp32" -P "mqtt1234" -t jvf/alerte/bouton -m pressed</pre></div>
+            <p class="step-text">🔊 <strong>Vous devez entendre une musique !</strong> Pour stopper :</p>
+            <div class="code-block" data-lang="STOPPER"><pre>mosquitto_pub -h 127.0.0.1 -u "mqtt_esp32" -P "mqtt1234" -t jvf/alerte/bouton -m stopped</pre></div>
+        </div>
+
+        <!-- 12 -->
+        <h2 class="section-title" id="s12">📡 12 — Capteurs MQTT</h2>
+        <div class="step-card"><span class="step-number">ÉTAPE 12</span><h3 class="step-title">Éditer configuration.yaml</h3>
+            <p class="step-text">Via Samba : <code>\\homeassistant.local\config\configuration.yaml</code>. Ajouter à la fin :</p>
+            <div class="file-badge">/config/configuration.yaml</div>
+            <div class="code-block" data-lang="YAML"><pre><span class="kw">mqtt</span>:
+  <span class="kw">sensor</span>:
+    - <span class="vr">name</span>: <span class="st">"JVF Alerte Bouton"</span>
+      <span class="vr">state_topic</span>: <span class="st">"jvf/alerte/bouton"</span>
+    - <span class="vr">name</span>: <span class="st">"JVF Alerte Status"</span>
+      <span class="vr">state_topic</span>: <span class="st">"jvf/alerte/status"</span>
+  <span class="kw">button</span>:
+    - <span class="vr">name</span>: <span class="st">"JVF Test Alerte"</span>
+      <span class="vr">command_topic</span>: <span class="st">"jvf/alerte/cmd"</span>
+      <span class="vr">payload_press</span>: <span class="st">"test"</span>
+    - <span class="vr">name</span>: <span class="st">"JVF Stop Alerte"</span>
+      <span class="vr">command_topic</span>: <span class="st">"jvf/alerte/cmd"</span>
+      <span class="vr">payload_press</span>: <span class="st">"stop"</span>
+    - <span class="vr">name</span>: <span class="st">"JVF Reboot ESP32"</span>
+      <span class="vr">command_topic</span>: <span class="st">"jvf/alerte/cmd"</span>
+      <span class="vr">payload_press</span>: <span class="st">"reboot"</span></pre></div>
+            <div class="info-box danger"><strong>🔴 Indentation YAML</strong>Espaces uniquement (pas tabulations). 2 espaces par niveau.</div>
+            <div class="mail-hint">📬 <strong>Vous galerez ?</strong> Je peux vous envoyer le fichier <strong>configuration.yaml complet</strong> prêt à coller. <a href="mailto:discovaloulouz@proton.me?subject=Disco%20Valoulouz%20-%20Demande%20configuration.yaml&body=Bonjour%20Valoulouz%2C%0A%0APourrais-tu%20m%27envoyer%20le%20fichier%20configuration.yaml%20%3F%0AMerci%20!">Demandez-le par mail →</a></div>
+            <p class="step-text">Puis : <strong>Outils de développement → YAML → Vérifier → Redémarrer</strong></p>
+        </div>
+
+        <!-- 13 -->
+        <h2 class="section-title" id="s13">📶 13 — Configuration Zigbee</h2>
+        <div class="step-card"><span class="step-number">ÉTAPE 13.1</span><h3 class="step-title">Ajouter ZHA</h3>
+            <ol class="step-list-num">
+                <li><strong>Paramètres → Intégrations → + Ajouter → "ZHA"</strong></li>
+                <li>Port du dongle : <code>/dev/ttyUSB0</code></li>
+                <li>Radio : <strong>EZSP</strong> (ZBDongle-E) ou <strong>ZNP</strong> (ZBDongle-P)</li>
+            </ol>
+        </div>
+        <div class="step-card"><span class="step-number">ÉTAPE 13.2</span><h3 class="step-title">Appairer les prises</h3>
+            <ol class="step-list-num">
+                <li>Dans ZHA → <strong>"Ajouter un appareil"</strong></li>
+                <li>Maintenir le bouton de la prise ~5 sec</li>
+                <li>Nommer et répéter pour chaque prise</li>
+            </ol>
+            <table class="config-table">
+                <tr><th>Entité</th><th>Usage</th></tr>
+                <tr><td><code>switch.ndeg1</code></td><td>Spot #1</td></tr>
+                <tr><td><code>switch.ndeg2</code></td><td>Spot #2</td></tr>
+                <tr><td><code>switch.ndeg3</code></td><td>Moteur boule</td></tr>
+            </table>
+        </div>
+
+        <!-- 14 -->
+        <h2 class="section-title" id="s14">🤖 14 — Automatisations</h2>
+        <div class="step-card"><span class="step-number">DISCO ON</span><h3 class="step-title">Alerte ON</h3>
+            <p class="step-text"><strong>Paramètres → Automatisations → Créer → ⋮ → Modifier en YAML</strong> :</p>
+            <div class="code-block" data-lang="YAML"><pre><span class="vr">alias</span>: <span class="st">"Disco Valoulouz - Alerte ON"</span>
+<span class="kw">trigger</span>:
+  - <span class="vr">platform</span>: mqtt
+    <span class="vr">topic</span>: jvf/alerte/bouton
+    <span class="vr">payload</span>: <span class="st">"pressed"</span>
+<span class="kw">action</span>:
+  - <span class="vr">service</span>: switch.turn_on
+    <span class="kw">target</span>:
+      <span class="vr">entity_id</span>:
+        - switch.ndeg1
+        - switch.ndeg2
+        - switch.ndeg3
+<span class="vr">mode</span>: single</pre></div>
+        </div>
+        <div class="step-card"><span class="step-number">DISCO OFF</span><h3 class="step-title">Alerte OFF</h3>
+            <div class="code-block" data-lang="YAML"><pre><span class="vr">alias</span>: <span class="st">"Disco Valoulouz - Alerte OFF"</span>
+<span class="kw">trigger</span>:
+  - <span class="vr">platform</span>: mqtt
+    <span class="vr">topic</span>: jvf/alerte/bouton
+    <span class="vr">payload</span>: <span class="st">"stopped"</span>
+<span class="kw">action</span>:
+  - <span class="vr">service</span>: switch.turn_off
+    <span class="kw">target</span>:
+      <span class="vr">entity_id</span>:
+        - switch.ndeg1
+        - switch.ndeg2
+        - switch.ndeg3
+<span class="vr">mode</span>: single</pre></div>
+            <div class="info-box warning"><strong>⚠️ Adaptez les entity_id</strong>Remplacez <code>switch.ndeg1/2/3</code> par vos vrais noms de prises.</div>
+            <div class="mail-hint">📬 <strong>Besoin d'aide ?</strong> Je peux vous envoyer les <strong>fichiers d'automatisations YAML</strong> prêts à importer. <a href="mailto:discovaloulouz@proton.me?subject=Disco%20Valoulouz%20-%20Demande%20automatisations&body=Bonjour%20Valoulouz%2C%0A%0APourrais-tu%20m%27envoyer%20les%20fichiers%20d%27automatisations%20YAML%20%3F%0AMerci%20!">Demandez-les par mail →</a></div>
+        </div>
+
+        <!-- 15 -->
+        <h2 class="section-title" id="s15">🧪 15 — Tests &amp; Dépannage</h2>
+        <div class="step-card"><span class="step-number">TEST</span><h3 class="step-title">Test complet</h3>
+            <div class="code-block" data-lang="DÉCLENCHER"><pre>mosquitto_pub -h 127.0.0.1 -u "mqtt_esp32" -P "mqtt1234" -t jvf/alerte/bouton -m pressed</pre></div>
+            <div class="code-block" data-lang="STOPPER"><pre>mosquitto_pub -h 127.0.0.1 -u "mqtt_esp32" -P "mqtt1234" -t jvf/alerte/bouton -m stopped</pre></div>
+            <ul class="checklist">
+                <li>Les enceintes jouent un MP3 aléatoire</li>
+                <li>Les prises Zigbee s'allument</li>
+                <li>Après 30 sec, tout s'arrête</li>
+            </ul>
+        </div>
+        <div class="step-card"><span class="step-number">DÉPANNAGE</span><h3 class="step-title">Problèmes fréquents</h3>
+            <table class="config-table">
+                <tr><th>Problème</th><th>Solution</th></tr>
+                <tr><td>Pas de son</td><td><code>apk add mpg123</code> + vérifier MP3 dans /media/</td></tr>
+                <tr><td>Son saccadé</td><td>Utiliser mpg123, pas VLC</td></tr>
+                <tr><td>Script ne démarre pas</td><td>Recréer <code>/data/.bash_profile</code></td></tr>
+                <tr><td>Prises inactives</td><td>Vérifier automatisations + noms entités</td></tr>
+                <tr><td>WiFi timeout</td><td>Vérifier SSID/MDP + 2.4GHz uniquement</td></tr>
+                <tr><td>Upload bloqué</td><td>Maintenir bouton BOOT</td></tr>
+                <tr><td>Erreur YAML</td><td>Espaces (pas tabulations), 2 espaces/niveau</td></tr>
+            </table>
+        </div>
+
+        <!-- 16 CONTACT -->
+        <div class="contact-section" id="contact">
+            <div class="contact-icon">💬</div>
+            <h2 class="contact-title">Un problème ? Une question ?</h2>
+            <p class="contact-text">Vous bloquez sur une étape, vous avez un bug, ou envie de partager votre avancement ? Je suis disponible pour vous aider !</p>
+            <a href="mailto:discovaloulouz@proton.me?subject=Disco%20Valoulouz%20-%20Question&body=Bonjour%20Valoulouz%2C%0A%0A" class="contact-btn">✉️ CONTACTEZ-MOI</a>
+            <p class="contact-note">Réponse sous 48h — Décrivez votre problème et l'étape où vous bloquez !</p>
+            <p class="step-text" style="margin-top:1.5rem;">Projet terminé ? <a href="temoignages.html" style="color:#FFD700; font-weight:700;">Partagez votre réalisation →</a></p>
+        </div>
+
+        <!-- NAV BOTTOM -->
+        <div class="nav" style="margin-top:3rem;">
+            <a href="index.html">ACCUEIL</a>
+            <a href="materiel.html">MATÉRIEL</a>
+            <a href="temoignages.html">TÉMOIGNAGES</a>
+        </div>
+
+        <div class="footer-credit">Projet open source <strong>Disco Valoulouz</strong> — by <a href="#contact">Valoulouz</a><br>ESP32 • Home Assistant • MQTT • Zigbee</div>
+
+    </div>
+</body>
+</html>

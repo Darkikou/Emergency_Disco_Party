@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Témoignages - Bouton d'Urgence Disco</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Righteous&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #000 url('disco-ball.png') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 10;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .nav {
+            text-align: center;
+            margin-bottom: 3rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            display: inline-block;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.6rem;
+            color: #00FFFF;
+            text-decoration: none;
+            padding: 0.75rem 1.3rem;
+            background: rgba(0, 255, 255, 0.08);
+            border: 2px solid #00FFFF;
+            border-radius: 10px;
+            transition: all 0.3s;
+            text-shadow: 0 0 10px #00FFFF;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: #00FFFF;
+            color: #000;
+            text-shadow: none;
+        }
+
+        .page-title {
+            font-family: 'Righteous', sans-serif;
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: #FF00FF;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            text-shadow: 3px 3px 0 #00FFFF, 6px 6px 0 #000;
+        }
+
+        .page-subtitle {
+            font-family: 'Press Start 2P', cursive;
+            font-size: clamp(0.4rem, 1.1vw, 0.75rem);
+            color: #FFD700;
+            text-align: center;
+            margin-bottom: 3rem;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .section-title {
+            font-family: 'Righteous', sans-serif;
+            font-size: 2rem;
+            color: #00FFFF;
+            margin: 3rem 0 1.5rem;
+            text-align: center;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, #FF00FF, #00FFFF);
+            margin: 0.5rem auto 0;
+            border-radius: 2px;
+        }
+
+        .info-box {
+            border-radius: 10px;
+            padding: 1rem 1.2rem;
+            margin: 1rem 0;
+            line-height: 1.75;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .info-box.info {
+            background: rgba(0, 150, 255, 0.08);
+            border: 2px solid #4488ff;
+            color: #88bbff;
+        }
+
+        .info-box.info strong { color: #66aaff; }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px dashed rgba(0, 255, 255, 0.2);
+            border-radius: 15px;
+            margin: 2rem 0;
+        }
+
+        .empty-state .icon { font-size: 4rem; margin-bottom: 1rem; }
+        .empty-state p { color: #888; font-size: 1.1rem; line-height: 1.8; }
+
+        /* TESTIMONIAL CARDS */
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .testimonial-card {
+            background: rgba(0, 0, 0, 0.85);
+            border: 2px solid rgba(255, 0, 255, 0.3);
+            border-radius: 15px;
+            padding: 2rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .testimonial-card:hover {
+            border-color: #00FFFF;
+            box-shadow: 0 5px 25px rgba(0, 255, 255, 0.2);
+        }
+
+        .testimonial-card::before {
+            content: '"';
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-family: 'Righteous', sans-serif;
+            font-size: 5rem;
+            color: rgba(255, 0, 255, 0.1);
+            line-height: 1;
+        }
+
+        .moderation-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.7rem;
+            color: #00cc66;
+            background: rgba(0, 204, 102, 0.1);
+            border: 1px solid #00cc66;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stars { color: #FFD700; font-size: 1.2rem; margin-bottom: 0.5rem; letter-spacing: 0.2rem; }
+        .testimonial-author { font-family: 'Righteous', sans-serif; font-size: 1.2rem; color: #FFD700; margin-bottom: 0.3rem; }
+        .testimonial-date { font-size: 0.75rem; color: #666; margin-bottom: 1rem; }
+        .testimonial-text { color: #ccc; line-height: 1.8; font-style: italic; }
+
+        .testimonial-photos {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .testimonial-photos img {
+            width: 120px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            transition: all 0.3s;
+        }
+
+        .testimonial-photos img:hover {
+            border-color: #00FFFF;
+            transform: scale(1.05);
+        }
+
+        /* FORM */
+        .form-section {
+            background: rgba(0, 0, 0, 0.85);
+            border: 3px solid #FFD700;
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin: 3rem 0;
+        }
+
+        .form-section h2 {
+            font-family: 'Righteous', sans-serif;
+            font-size: clamp(1.3rem, 3vw, 2rem);
+            color: #FFD700;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .form-subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group { margin-bottom: 1.5rem; }
+
+        .form-label {
+            display: block;
+            font-family: 'Righteous', sans-serif;
+            color: #00FFFF;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(255, 0, 255, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Roboto', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #00FFFF;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+        }
+
+        .form-input::placeholder,
+        .form-textarea::placeholder { color: #555; }
+
+        .form-textarea { min-height: 150px; resize: vertical; }
+
+        .form-file-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: rgba(255, 0, 255, 0.1);
+            border: 2px dashed rgba(255, 0, 255, 0.4);
+            border-radius: 10px;
+            color: #FF00FF;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Righteous', sans-serif;
+        }
+
+        .form-file-label:hover {
+            border-color: #00FFFF;
+            color: #00FFFF;
+        }
+
+        .form-file-input { display: none; }
+
+        .form-submit {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 2rem auto 0;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+            color: #000;
+            padding: 1.2rem 2rem;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .form-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.6);
+        }
+
+        .moderation-note {
+            text-align: center;
+            color: #666;
+            font-size: 0.8rem;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+
+        .footer-credit {
+            text-align: center;
+            padding: 2rem 0 1rem;
+            color: #555;
+            font-size: 0.85rem;
+        }
+
+        .footer-credit a { color: #FF00FF; text-decoration: none; }
+        .footer-credit a:hover { text-shadow: 0 0 10px #FF00FF; }
+
+
+        /* Visitor counter */
+        .visitor-counter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 2rem auto 0;
+            padding: 0.8rem 1.5rem;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid rgba(255, 0, 255, 0.3);
+            border-radius: 50px;
+            width: fit-content;
+        }
+
+        .visitor-counter .vc-icon {
+            font-size: 1.2rem;
+        }
+
+        .visitor-counter .vc-label {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.55rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .visitor-counter .vc-count {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.75rem;
+            color: #00FFFF;
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.5);
+            letter-spacing: 0.15rem;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            .page-title { font-size: 2rem; }
+            .nav a { font-size: 0.5rem; padding: 0.6rem 1rem; }
+            .testimonial-grid { grid-template-columns: 1fr; }
+            .form-section { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+
+        <div class="nav">
+            <a href="index.html">ACCUEIL</a>
+            <a href="materiel.html">MATÉRIEL</a>
+            <a href="programmation.html">PROGRAMMATION</a>
+            <a href="temoignages.html" class="active">TÉMOIGNAGES</a>
+            <a href="programmation.html#contact">CONTACT</a>
+        </div>
+
+        <h1 class="page-title">TÉMOIGNAGES</h1>
+        <p class="page-subtitle">► VOS RÉALISATIONS DU BOUTON D'URGENCE DISCO ◄</p>
+
+        <div class="info-box info">
+            <strong>🎉 Partagez votre réalisation !</strong>
+            Vous avez construit votre propre Bouton d'Urgence Disco ? Partagez votre réalisation !
+        </div>
+
+        <h2 class="section-title">🪩 Réalisations de la communauté</h2>
+
+        <div class="empty-state">
+            <div class="icon">🚀</div>
+            <p><strong style="color:#FFD700;">Soyez le premier à partager !</strong><br>
+            Aucun témoignage publié pour l'instant.<br>
+            Construisez votre Bouton d'Urgence Disco et montrez-le ici !</p>
+        </div>
+
+        <!--
+        TEMPLATE TÉMOIGNAGE — Décommenter et dupliquer pour ajouter des témoignages
+        <div class="testimonial-grid">
+            <div class="testimonial-card">
+                <span class="moderation-badge">✓ Vérifié</span>
+                <div class="stars">★★★★★</div>
+                <div class="testimonial-author">Jean-Michel D.</div>
+                <div class="testimonial-date">Mars 2026</div>
+                <p class="testimonial-text">"Installation facile grâce au tuto. Mes collègues adorent le bouton disco du vendredi !"</p>
+                <div class="testimonial-photos">
+                    <img src="photos/exemple1.jpg" alt="Photo réalisation">
+                </div>
+            </div>
+        </div>
+        -->
+
+        <div class="form-section" id="form">
+            <h2>📸 Partagez votre réalisation</h2>
+            <p class="form-subtitle">Votre témoignage sera modéré avant d'être publié.</p>
+
+            <form action="https://formsubmit.co/discovaloulouz@proton.me" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="_subject" value="Disco Valoulouz — Nouveau témoignage !">
+                <input type="hidden" name="_captcha" value="true">
+                <input type="hidden" name="_next" value="https://valoulouz.github.io/disco-valoulouz/merci.html">
+                <input type="text" name="_honey" style="display:none">
+
+                <div class="form-group">
+                    <label class="form-label" for="name">Votre nom / pseudo *</label>
+                    <input type="text" class="form-input" id="name" name="name" placeholder="Ex: Jean-Michel D." required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="location">Ville / Pays (optionnel)</label>
+                    <input type="text" class="form-input" id="location" name="location" placeholder="Ex: Lyon, France">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="message">Votre témoignage *</label>
+                    <textarea class="form-textarea" id="message" name="message" placeholder="Racontez votre expérience ! Comment s'est passé le montage ? Où l'avez-vous installé ?" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Photos de votre réalisation (optionnel)</label>
+                    <label class="form-file-label" for="photos">📷 Cliquez pour ajouter des photos</label>
+                    <input type="file" class="form-file-input" id="photos" name="attachment" accept="image/*" multiple>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="rating">Note globale du projet *</label>
+                    <select class="form-input" id="rating" name="rating" required style="cursor:pointer">
+                        <option value="" disabled selected>Choisissez une note</option>
+                        <option value="5">★★★★★ — DISCO FEVER	 !</option>
+                        <option value="4">★★★★☆ — Très bien</option>
+                        <option value="3">★★★☆☆ — Bien</option>
+                        <option value="2">★★☆☆☆ — Moyen</option>
+                        <option value="1">★☆☆☆☆ — Décevant</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="form-submit">🎤 ENVOYER MON TÉMOIGNAGE</button>
+                <p class="moderation-note">🔒 Modéré et publié sous 48-72h. Vos données ne sont jamais partagées.</p>
+            </form>
+        </div>
+
+        <div class="nav" style="margin-top:3rem;">
+            <a href="index.html">ACCUEIL</a>
+            <a href="materiel.html">MATÉRIEL</a>
+            <a href="programmation.html">PROGRAMMATION</a>
+        </div>
+
+
+        <div class="visitor-counter">
+            <span class="vc-icon">👀</span>
+            <span class="vc-label">Visiteurs :</span>
+            <span class="vc-count" id="visitor-count">...</span>
+        </div>
+
+        <div class="footer-credit">Projet open source <strong>Disco Valoulouz</strong> — by <a href="programmation.html#contact">Valoulouz</a><br>ESP32 • Home Assistant • MQTT • Zigbee</div>
+
+    </div>
+
+    <!-- Compteur de visiteurs -->
+    <script>
+        (function() {
+            // Compteur simple basé sur l'API gratuite counterapi.dev
+            // Remplace 'disco-valoulouz-temoignages' par ton propre namespace si besoin
+            const counterKey = 'disco-valoulouz-temoignages';
+            const counterEl = document.getElementById('visitor-count');
+            
+            // Tentative avec une API de compteur gratuite
+            fetch('https://api.counterapi.dev/v1/' + counterKey + '/visits/up')
+                .then(r => r.json())
+                .then(data => {
+                    if (data && data.count !== undefined) {
+                        counterEl.textContent = data.count.toLocaleString('fr-FR');
+                    } else {
+                        fallbackCounter();
+                    }
+                })
+                .catch(() => {
+                    fallbackCounter();
+                });
+
+            // Fallback : compteur local (localStorage) si l'API ne répond pas
+            function fallbackCounter() {
+                let count = parseInt(localStorage.getItem('disco_visitor_count') || '0');
+                // Incrémenter seulement si pas déjà compté dans cette session
+                if (!sessionStorage.getItem('disco_counted')) {
+                    count++;
+                    localStorage.setItem('disco_visitor_count', count);
+                    sessionStorage.setItem('disco_counted', '1');
+                }
+                counterEl.textContent = count.toLocaleString('fr-FR');
+            }
+        })();
+    </script>
+</body>
+</html>

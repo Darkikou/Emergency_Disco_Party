@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merci ! - Bouton d'Urgence Disco</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Righteous&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Roboto',sans-serif;background:#000 url('disco-ball.png') no-repeat center center fixed;background-size:cover;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative}
+        body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.75);z-index:1}
+        .content{position:relative;z-index:10;text-align:center;max-width:600px;padding:2rem}
+        .icon{font-size:6rem;margin-bottom:1.5rem;animation:bounce 2s ease-in-out infinite}
+        @keyframes bounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-15px) scale(1.1)}}
+        .title{font-family:'Righteous',sans-serif;font-size:clamp(2rem,6vw,3.5rem);color:#ffd700;margin-bottom:1rem;text-shadow:3px 3px 0 #000}
+        .message{color:#ccc;font-size:1.15rem;line-height:1.9;margin-bottom:2.5rem}
+        .message strong{color:#0ff}
+        .buttons{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+        .btn{display:inline-block;font-family:'Press Start 2P',cursive;font-size:.6rem;text-decoration:none;padding:.9rem 2rem;border-radius:50px;transition:all .3s;letter-spacing:.05em}
+        .btn-gold{color:#000;background:linear-gradient(135deg,#ffd700,#ffa500);box-shadow:0 5px 25px rgba(255,215,0,.4)}
+        .btn-gold:hover{transform:translateY(-3px);box-shadow:0 8px 35px rgba(255,215,0,.6)}
+        .btn-cyan{color:#0ff;background:transparent;border:2px solid #0ff;text-shadow:0 0 10px #0ff}
+        .btn-cyan:hover{background:#0ff;color:#000;text-shadow:none}
+        .confetti{position:fixed;top:-10px;font-size:1.5rem;animation:fall linear forwards;pointer-events:none;z-index:20}
+        @keyframes fall{to{top:105vh;transform:rotate(720deg)}}
+    </style>
+</head>
+<body>
+    <div class="content">
+        <div class="icon">🎉</div>
+        <h1 class="title">MERCI !</h1>
+        <p class="message">
+            Votre témoignage a bien été envoyé !<br>
+            Il sera <strong>relu et publié sous 48-72h</strong> après modération.<br><br>
+            Merci de votre participation 🪩
+        </p>
+        <div class="buttons">
+            <a href="temoignages.html" class="btn btn-gold">VOIR LES TÉMOIGNAGES</a>
+            <a href="index.html" class="btn btn-cyan">RETOUR ACCUEIL</a>
+        </div>
+    </div>
+
+    <script>
+        const emojis = ['🪩','🎵','🎶','✨','💃','🕺','🎛️','🔴','⚡','🍓'];
+        for(let i=0;i<30;i++){
+            const c=document.createElement('div');
+            c.className='confetti';
+            c.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+            c.style.left=Math.random()*100+'vw';
+            c.style.animationDuration=(2+Math.random()*3)+'s';
+            c.style.animationDelay=Math.random()*2+'s';
+            c.style.fontSize=(1+Math.random()*1.5)+'rem';
+            document.body.appendChild(c);
+        }
+    </script>
+</body>
+</html>
